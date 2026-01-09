@@ -160,7 +160,7 @@ class DesktopClickerPro {
             main: "index.js",
             type: "module",
             dependencies: {
-                "@nut-tree/nut-js": "^3.1.2"
+                "@nut-tree/nut-js": "github:nut-tree/nut.js#v3.1.2"
             },
             scripts: {
                 "start": "node index.js"
@@ -255,6 +255,8 @@ Now powered by **Nut.js** for modern Node.js support (replacing the older RobotJ
 ## Setup
 1. Ensure you have **Node.js** (v18+) installed.
 2. Open your terminal/command prompt in this folder.
+
+Nut.js is fetched directly from **GitHub** in this template, so npm registry issues for that package are avoided.
 
 ### ⚠️ Linux Requirements
 If you are on Linux, you might need the following libraries if pre-builds fail or if you see "cannot find -lpng":
