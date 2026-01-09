@@ -1,26 +1,24 @@
 /**
- * Click Automator Logic
- * Handles recording mouse positions and replaying them with visual feedback.
+ * Desktop Clicker Pro - Main Web Controller
+ * Handles ZIP generation for the Node.js application and the local web preview.
  */
 
-class ClickAutomator {
+import JSZip from 'jszip';
+
+class DesktopClickerPro {
     constructor() {
         this.recordedClicks = [];
         this.isRecording = false;
         this.isPlaying = false;
-        this.playbackIndex = 0;
         this.playbackTimer = null;
-        this.totalClicksDetected = 0;
 
         // UI Elements
-        this.zone = document.getElementById('click-zone');
-        this.statusBadge = document.getElementById('status');
+        this.btnDownload = document.getElementById('btn-download');
         this.btnRecord = document.getElementById('btn-record');
         this.btnPlay = document.getElementById('btn-play');
         this.btnClear = document.getElementById('btn-clear');
-        this.logEl = document.getElementById('log');
+        this.zone = document.getElementById('click-zone');
         this.pointCountEl = document.getElementById('point-count');
-        this.clickCountEl = document.getElementById('click-count');
         this.intervalInput = document.getElementById('playback-speed');
         this.visualContainer = document.getElementById('visual-feedback-container');
 
@@ -28,8 +26,11 @@ class ClickAutomator {
     }
 
     init() {
-        // Event Listeners
-        this.zone.addEventListener('mousedown', (e) => this.handleZoneClick(e));
+        // ZIP Download
+        this.btnDownload.addEventListener('click', () => this.generateAndDownloadZip());
+
+        // Web Preview Listeners
+        this.zone.addEventListener('mousedown', (e) => this.handlePreviewClick(e));
         this.btnRecord.addEventListener('click', () => this.toggleRecord());
         this.btnPlay.addEventListener('click', () => this.togglePlay());
         this.btnClear.addEventListener('click', () => this.clear());
@@ -42,52 +43,43 @@ class ClickAutomator {
             if (key === 'c') this.clear();
         });
 
-        // Audio setup
-        this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        // Audio initialization on interaction
+        this.audioCtx = null;
         this.clickBuffer = null;
-        this.loadSound();
     }
 
-    async loadSound() {
+    async initAudio() {
+        if (this.audioCtx) return;
+        this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         try {
             const response = await fetch('click-sound.mp3');
             const arrayBuffer = await response.arrayBuffer();
             this.clickBuffer = await this.audioCtx.decodeAudioData(arrayBuffer);
         } catch (e) {
-            console.error('Failed to load click sound', e);
+            console.warn('Audio failed to load');
         }
     }
 
     playClickSound() {
-        if (!this.clickBuffer) return;
+        if (!this.clickBuffer || !this.audioCtx) return;
         const source = this.audioCtx.createBufferSource();
         source.buffer = this.clickBuffer;
         source.connect(this.audioCtx.destination);
         source.start(0);
     }
 
-    log(message) {
-        const entry = document.createElement('div');
-        entry.className = 'log-entry';
-        entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
-        this.logEl.prepend(entry);
-    }
-
-    handleZoneClick(e) {
-        // Only trigger if clicking within the zone
+    handlePreviewClick(e) {
+        this.initAudio();
         const rect = this.zone.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
 
-        this.totalClicksDetected++;
-        this.clickCountEl.textContent = this.totalClicksDetected;
         this.createVisualRipple(e.clientX, e.clientY);
 
         if (this.isRecording) {
             this.recordedClicks.push({ x, y });
             this.updatePointCount();
             this.createPermanentDot(x, y);
-            this.log(`Recorded click at ${Math.round(x)}, ${Math.round(y)}`);
         }
     }
 
@@ -97,7 +89,7 @@ class ClickAutomator {
         ripple.style.left = `${x}px`;
         ripple.style.top = `${y}px`;
         document.body.appendChild(ripple);
-        setTimeout(() => ripple.remove(), 500);
+        setTimeout(() => ripple.remove(), 400);
         this.playClickSound();
     }
 
@@ -111,39 +103,22 @@ class ClickAutomator {
 
     toggleRecord() {
         if (this.isPlaying) return;
-
         this.isRecording = !this.isRecording;
         this.btnRecord.classList.toggle('active-record', this.isRecording);
-        
-        if (this.isRecording) {
-            this.statusBadge.textContent = 'Recording...';
-            this.statusBadge.className = 'status-badge recording';
-            this.log('Recording started.');
-        } else {
-            this.statusBadge.textContent = 'Ready';
-            this.statusBadge.className = 'status-badge';
-            this.log('Recording stopped.');
-        }
     }
 
     togglePlay() {
         if (this.isRecording) return;
-        if (this.recordedClicks.length === 0) {
-            this.log('Nothing to play! Record some clicks first.');
-            return;
-        }
+        if (this.recordedClicks.length === 0) return;
 
         this.isPlaying = !this.isPlaying;
         this.btnPlay.classList.toggle('active-play', this.isPlaying);
 
         if (this.isPlaying) {
-            this.statusBadge.textContent = 'Playing...';
-            this.statusBadge.className = 'status-badge playing';
             this.playbackIndex = 0;
-            this.log('Playback started.');
             this.runPlayback();
         } else {
-            this.stopPlayback();
+            clearTimeout(this.playbackTimer);
         }
     }
 
@@ -152,46 +127,141 @@ class ClickAutomator {
 
         const point = this.recordedClicks[this.playbackIndex];
         const rect = this.zone.getBoundingClientRect();
-        
-        // Visual simulation of click
         this.createVisualRipple(rect.left + point.x, rect.top + point.y);
-        
-        // In a real browser environment, we can't truly trigger a system-level click
-        // but we can dispatch events to our own elements if needed.
-        this.totalClicksDetected++;
-        this.clickCountEl.textContent = this.totalClicksDetected;
 
         this.playbackIndex = (this.playbackIndex + 1) % this.recordedClicks.length;
-        
         const interval = parseInt(this.intervalInput.value) || 500;
         this.playbackTimer = setTimeout(() => this.runPlayback(), interval);
     }
 
-    stopPlayback() {
+    clear() {
         this.isPlaying = false;
+        this.isRecording = false;
         clearTimeout(this.playbackTimer);
-        this.statusBadge.textContent = 'Ready';
-        this.statusBadge.className = 'status-badge';
+        this.recordedClicks = [];
+        this.visualContainer.innerHTML = '';
+        this.updatePointCount();
+        this.btnRecord.classList.remove('active-record');
         this.btnPlay.classList.remove('active-play');
-        this.log('Playback stopped.');
     }
 
     updatePointCount() {
         this.pointCountEl.textContent = this.recordedClicks.length;
     }
 
-    clear() {
-        this.stopPlayback();
-        this.isRecording = false;
-        this.btnRecord.classList.remove('active-record');
-        this.recordedClicks = [];
-        this.visualContainer.innerHTML = '';
-        this.updatePointCount();
-        this.totalClicksDetected = 0;
-        this.clickCountEl.textContent = '0';
-        this.log('Memory cleared.');
+    async generateAndDownloadZip() {
+        const zip = new JSZip();
+
+        // Node.js code strings
+        const packageJson = JSON.stringify({
+            name: "desktop-clicker-pro",
+            version: "1.0.0",
+            description: "Real desktop auto-clicker using Node.js and RobotJS",
+            main: "index.js",
+            dependencies: {
+                "robotjs": "^0.6.0",
+                "readline": "^1.3.0"
+            },
+            scripts: {
+                "start": "node index.js"
+            }
+        }, null, 2);
+
+        const indexJs = `
+const robot = require('robotjs');
+const readline = require('readline');
+
+const clicks = [];
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout
+});
+
+console.clear();
+console.log("================================");
+console.log("     DESKTOP CLICKER PRO");
+console.log("================================");
+console.log("1. Move mouse to target and press ENTER to record.");
+console.log("2. Type 'play' + ENTER to start looping clicks.");
+console.log("3. Type 'clear' + ENTER to reset points.");
+console.log("4. Type 'exit' to quit.");
+console.log("--------------------------------");
+
+function ask() {
+  rl.question('> ', (input) => {
+    const cmd = input.trim().toLowerCase();
+    
+    if (cmd === 'play') {
+      if (clicks.length === 0) {
+        console.log("(!) Error: No positions recorded. Move mouse and hit enter first.");
+        return ask();
+      }
+      console.log("Playback starting in 3 seconds... Press Ctrl+C to stop.");
+      setTimeout(play, 3000);
+    } else if (cmd === 'clear') {
+      clicks.length = 0;
+      console.log("(i) Positions cleared.");
+      ask();
+    } else if (cmd === 'exit') {
+      process.exit();
+    } else {
+      const pos = robot.getMousePos();
+      clicks.push(pos);
+      console.log(\`Captured: \${pos.x}, \${pos.y} (Point #\${clicks.length})\`);
+      ask();
+    }
+  });
+}
+
+function play() {
+  let i = 0;
+  console.log("Playback Running...");
+  const loop = setInterval(() => {
+    const pos = clicks[i];
+    robot.moveMouse(pos.x, pos.y);
+    robot.mouseClick();
+    console.log(\`[Click] -> \${pos.x}, \${pos.y}\`);
+    i = (i + 1) % clicks.length;
+  }, 1000);
+}
+
+ask();
+        `.trim();
+
+        const readmeMd = `
+# Desktop Clicker Pro
+
+This is a Node.js desktop automation script.
+
+## Setup
+1. Ensure you have **Node.js** installed on your machine.
+2. Open your terminal/command prompt in this folder.
+3. Run \`npm install\`.
+   *Note: On Windows, you might need build tools installed if robotjs fails to compile.*
+4. Run \`npm start\`.
+
+## How to use
+- Move your mouse anywhere on your screen and press **ENTER** in the terminal to record that point.
+- Once you've recorded your points, type \`play\` and press **ENTER**.
+- The script will wait 3 seconds, then start clicking through your points on a loop.
+- Use **Ctrl+C** to stop.
+        `.trim();
+
+        // Add files to zip
+        zip.file("package.json", packageJson);
+        zip.file("index.js", indexJs);
+        zip.file("README.md", readmeMd);
+
+        // Generate and trigger download
+        const content = await zip.generateAsync({ type: "blob" });
+        const url = URL.createObjectURL(content);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = "desktop-clicker-pro.zip";
+        a.click();
+        URL.revokeObjectURL(url);
     }
 }
 
-// Initialize the app
-new ClickAutomator();
+// Start
+new DesktopClickerPro();

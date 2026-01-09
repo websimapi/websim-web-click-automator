@@ -3,60 +3,91 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Web Click Automator</title>
+    <title>Desktop Clicker Pro - Download</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="app">
         <header>
-            <h1>Click Automator</h1>
-            <div class="status-badge" id="status">Ready</div>
+            <div class="logo-area">
+                <div class="icon-box">⚡</div>
+                <h1>Desktop Clicker Pro</h1>
+            </div>
+            <div class="version-tag">v1.0.0 (Node.js)</div>
         </header>
 
-        <main id="click-zone">
-            <div class="instruction-overlay" id="overlay">
-                <p>Click anywhere in this area to record</p>
-                <div class="hotkeys">
-                    <span><strong>R</strong>: Toggle Record</span>
-                    <span><strong>P</strong>: Toggle Play</span>
-                    <span><strong>C</strong>: Clear Clicks</span>
+        <main class="landing-content">
+            <div class="hero">
+                <h2>Real Desktop Automation</h2>
+                <p>A powerful, lightweight Node.js script that records your mouse movements and clicks globally across your entire operating system.</p>
+                
+                <button id="btn-download" class="download-btn">
+                    <span class="btn-text">Download Node.js Source (.zip)</span>
+                    <span class="btn-sub">Ready to run on Windows, Mac, or Linux</span>
+                </button>
+            </div>
+
+            <section class="instructions">
+                <h3>Quick Setup Guide</h3>
+                <div class="step-grid">
+                    <div class="step">
+                        <div class="step-num">1</div>
+                        <h4>Extract</h4>
+                        <p>Download and extract the <code>.zip</code> file to a folder on your desktop.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">2</div>
+                        <h4>Install</h4>
+                        <p>Open your terminal in that folder and run: <code>npm install</code></p>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">3</div>
+                        <h4>Run</h4>
+                        <p>Start the automator by running: <code>npm start</code></p>
+                    </div>
                 </div>
+            </section>
+
+            <div class="demo-notice">
+                <span>Want to test the logic first? Try the Web Preview below.</span>
             </div>
-            <div id="visual-feedback-container"></div>
-            
-            <div class="counter-box">
-                <span class="label">Total Clicks Detected:</span>
-                <span id="click-count">0</span>
-            </div>
+
+            <section id="click-zone-container">
+                <div id="click-zone">
+                    <div class="instruction-overlay" id="overlay">
+                        <p>Web Browser Demo Zone</p>
+                        <div class="hotkeys">
+                            <span>R: Record | P: Play | C: Clear</span>
+                        </div>
+                    </div>
+                    <div id="visual-feedback-container"></div>
+                </div>
+            </section>
         </main>
 
-        <aside class="controls">
+        <footer class="controls">
             <div class="control-group">
                 <button id="btn-record" class="btn">Record (R)</button>
                 <button id="btn-play" class="btn primary">Play (P)</button>
                 <button id="btn-clear" class="btn danger">Clear (C)</button>
             </div>
-
             <div class="settings">
                 <div class="setting-item">
-                    <label for="playback-speed">Interval (ms)</label>
+                    <label>Interval (ms)</label>
                     <input type="number" id="playback-speed" value="500" min="50" step="50">
                 </div>
                 <div class="setting-item">
-                    <label>Recorded Points: <span id="point-count">0</span></label>
+                    <label>Points: <span id="point-count">0</span></label>
                 </div>
             </div>
-
-            <div class="log" id="log">
-                <div class="log-entry">System initialized.</div>
-            </div>
-        </aside>
+        </footer>
     </div>
 
     <script type="importmap">
     {
       "imports": {
-        "app": "./app.js"
+        "app": "./app.js",
+        "jszip": "https://esm.sh/jszip@3.10.1"
       }
     }
     </script>
