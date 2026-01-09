@@ -155,12 +155,12 @@ class DesktopClickerPro {
         // Node.js code strings
         const packageJson = JSON.stringify({
             name: "desktop-clicker-pro",
-            version: "1.0.0",
-            description: "Real desktop auto-clicker using Node.js and RobotJS",
+            version: "2.0.0",
+            description: "Real desktop auto-clicker using Node.js and Nut.js",
             main: "index.js",
+            type: "module",
             dependencies: {
-                "robotjs": "^0.6.0",
-                "readline": "^1.3.0"
+                "@nut-tree/nut-js": "^3.1.2"
             },
             scripts: {
                 "start": "node index.js"
@@ -168,8 +168,12 @@ class DesktopClickerPro {
         }, null, 2);
 
         const indexJs = `
-const robot = require('robotjs');
-const readline = require('readline');
+import { mouse, Point, straightTo, Button } from "@nut-tree/nut-js";
+import readline from "readline";
+
+// Configuration
+mouse.config.autoDelayMs = 0;
+mouse.config.mouseSpeed = 5000; // Fast movement
 
 const clicks = [];
 const rl = readline.createInterface({
@@ -180,6 +184,7 @@ const rl = readline.createInterface({
 console.clear();
 console.log("================================");
 console.log("     DESKTOP CLICKER PRO");
+console.log("     (Powered by Nut.js)");
 console.log("================================");
 console.log("1. Move mouse to target and press ENTER to record.");
 console.log("2. Type 'play' + ENTER to start looping clicks.");
@@ -188,7 +193,7 @@ console.log("4. Type 'exit' to quit.");
 console.log("--------------------------------");
 
 function ask() {
-  rl.question('> ', (input) => {
+  rl.question('> ', async (input) => {
     const cmd = input.trim().toLowerCase();
     
     if (cmd === 'play') {
@@ -197,7 +202,7 @@ function ask() {
         return ask();
       }
       console.log("Playback starting in 3 seconds... Press Ctrl+C to stop.");
-      setTimeout(play, 3000);
+      setTimeout(() => playLoop(), 3000);
     } else if (cmd === 'clear') {
       clicks.length = 0;
       console.log("(i) Positions cleared.");
@@ -205,60 +210,62 @@ function ask() {
     } else if (cmd === 'exit') {
       process.exit();
     } else {
-      const pos = robot.getMousePos();
-      clicks.push(pos);
-      console.log(\`Captured: \${pos.x}, \${pos.y} (Point #\${clicks.length})\`);
+      try {
+        const pos = await mouse.getPosition();
+        clicks.push(pos);
+        console.log(\`Captured: \${pos.x}, \${pos.y} (Point #\${clicks.length})\`);
+      } catch (err) {
+        console.error("Error getting mouse position:", err);
+      }
       ask();
     }
   });
 }
 
-function play() {
+async function playLoop() {
+  console.log("Playback Running... (Ctrl+C to stop)");
   let i = 0;
-  console.log("Playback Running...");
-  const loop = setInterval(() => {
+  
+  while (true) {
     const pos = clicks[i];
-    robot.moveMouse(pos.x, pos.y);
-    robot.mouseClick();
-    console.log(\`[Click] -> \${pos.x}, \${pos.y}\`);
+    try {
+      await mouse.move(straightTo(new Point(pos.x, pos.y)));
+      await mouse.click(Button.LEFT);
+      console.log(\`[Click] -> \${pos.x}, \${pos.y}\`);
+    } catch (err) {
+      console.error("Playback error:", err);
+    }
+    
+    // Wait 1 second between clicks
+    await new Promise(r => setTimeout(r, 1000));
+    
     i = (i + 1) % clicks.length;
-  }, 1000);
+  }
 }
 
 ask();
         `.trim();
 
         const readmeMd = `
-# Desktop Clicker Pro
+# Desktop Clicker Pro (v2)
 
 This is a Node.js desktop automation script for recording and looping mouse clicks.
+Now powered by **Nut.js** for modern Node.js support (replacing the older RobotJS).
 
 ## Setup
-1. Ensure you have **Node.js** (v16+) installed.
+1. Ensure you have **Node.js** (v18+) installed.
 2. Open your terminal/command prompt in this folder.
 
-### ⚠️ System Requirements (Prerequisites)
-Before running \`npm install\`, ensure your system has the necessary build tools:
-
-**Linux (Ubuntu/Debian):**
-Run this command to install required X11 headers:
+### ⚠️ Linux Requirements
+If you are on Linux, you might need the following libraries if pre-builds fail or if you see "cannot find -lpng":
 \`\`\`bash
-sudo apt-get update && sudo apt-get install libxtst-dev libpng++-dev
+sudo apt-get update
+sudo apt-get install libxtst-dev libpng-dev
 \`\`\`
 
-**Windows:**
-Install [Node-Gyp Build Tools](https://github.com/nodejs/node-gyp#on-windows) or run:
-\`\`\`powershell
-npm install --global windows-build-tools
-\`\`\`
-(Or install "Desktop development with C++" via Visual Studio Installer)
+3. Run \`npm install\`
+   *(This might take a moment as it downloads necessary binaries)*.
 
-**macOS:**
-\`\`\`bash
-xcode-select --install
-\`\`\`
-
-3. Run \`npm install\`.
 4. Run \`npm start\`.
 
 ## How to use
