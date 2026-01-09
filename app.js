@@ -228,6 +228,7 @@ function play() {
 ask();
         `.trim();
 
+        const readmeMd = `
 # Desktop Clicker Pro
 
 This is a Node.js desktop automation script for recording and looping mouse clicks.
