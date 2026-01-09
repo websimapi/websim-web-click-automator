@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Web Click Automator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1>Click Automator</h1>
+            <div class="status-badge" id="status">Ready</div>
+        </header>
+
+        <main id="click-zone">
+            <div class="instruction-overlay" id="overlay">
+                <p>Click anywhere in this area to record</p>
+                <div class="hotkeys">
+                    <span><strong>R</strong>: Toggle Record</span>
+                    <span><strong>P</strong>: Toggle Play</span>
+                    <span><strong>C</strong>: Clear Clicks</span>
+                </div>
+            </div>
+            <div id="visual-feedback-container"></div>
+            
+            <div class="counter-box">
+                <span class="label">Total Clicks Detected:</span>
+                <span id="click-count">0</span>
+            </div>
+        </main>
+
+        <aside class="controls">
+            <div class="control-group">
+                <button id="btn-record" class="btn">Record (R)</button>
+                <button id="btn-play" class="btn primary">Play (P)</button>
+                <button id="btn-clear" class="btn danger">Clear (C)</button>
+            </div>
+
+            <div class="settings">
+                <div class="setting-item">
+                    <label for="playback-speed">Interval (ms)</label>
+                    <input type="number" id="playback-speed" value="500" min="50" step="50">
+                </div>
+                <div class="setting-item">
+                    <label>Recorded Points: <span id="point-count">0</span></label>
+                </div>
+            </div>
+
+            <div class="log" id="log">
+                <div class="log-entry">System initialized.</div>
+            </div>
+        </aside>
+    </div>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "app": "./app.js"
+      }
+    }
+    </script>
+    <script type="module">
+        import './app.js';
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
