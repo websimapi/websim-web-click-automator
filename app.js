@@ -228,16 +228,36 @@ function play() {
 ask();
         `.trim();
 
-        const readmeMd = `
 # Desktop Clicker Pro
 
-This is a Node.js desktop automation script.
+This is a Node.js desktop automation script for recording and looping mouse clicks.
 
 ## Setup
-1. Ensure you have **Node.js** installed on your machine.
+1. Ensure you have **Node.js** (v16+) installed.
 2. Open your terminal/command prompt in this folder.
+
+### ⚠️ System Requirements (Prerequisites)
+Before running \`npm install\`, ensure your system has the necessary build tools:
+
+**Linux (Ubuntu/Debian):**
+Run this command to install required X11 headers:
+\`\`\`bash
+sudo apt-get update && sudo apt-get install libxtst-dev libpng++-dev
+\`\`\`
+
+**Windows:**
+Install [Node-Gyp Build Tools](https://github.com/nodejs/node-gyp#on-windows) or run:
+\`\`\`powershell
+npm install --global windows-build-tools
+\`\`\`
+(Or install "Desktop development with C++" via Visual Studio Installer)
+
+**macOS:**
+\`\`\`bash
+xcode-select --install
+\`\`\`
+
 3. Run \`npm install\`.
-   *Note: On Windows, you might need build tools installed if robotjs fails to compile.*
 4. Run \`npm start\`.
 
 ## How to use
